@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 
 public class Main {
+
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
 
     public static void main(String[] args) {
@@ -25,4 +26,5 @@ public class Main {
             e.printStackTrace();
         }
     }
+
 }

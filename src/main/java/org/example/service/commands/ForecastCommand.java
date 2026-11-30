@@ -1,15 +1,20 @@
 package org.example.service.commands;
 
+import org.example.model.WeatherObjects.WeatherDTO;
+import org.example.service.weather.ChartService;
 import org.example.service.weather.GetWeatherWithApi;
 import org.example.service.weather.WeatherService;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.text.MessageFormat;
+import java.util.List;
 
 import org.example.ui.ConsoleCommandUI;
 import org.example.ui.WeatherUI;
+import org.example.ui.LanguageManager;
 
-import java.util.List;
+
 
 public class ForecastCommand implements CommandExecute {
     @Override
@@ -33,8 +38,8 @@ public class ForecastCommand implements CommandExecute {
             String dayStr = arguments.substring(lastSpaceIndex + 1).trim();
             try {
                 days = Integer.parseInt(dayStr);
-                if (days < 0 || days > 3) {
-                    return ConsoleCommandUI.IncorrectDay();
+                if (days < 1 || days > 3) {
+                    return ConsoleCommandUI.IncorrectDay(chatId);
                 }
             } catch (NumberFormatException e) {
                 city = arguments;
@@ -45,14 +50,19 @@ public class ForecastCommand implements CommandExecute {
         String encodedCity = URLEncoder.encode(city, StandardCharsets.UTF_8);
         var response = GetWeatherWithApi.GetWeatherInfo(encodedCity, days);
 
-        List<org.example.model.WeatherObjects.WeatherDTO> dtoList = WeatherService.CreateForecastList(response);
+        List<WeatherDTO> dtoList = WeatherService.CreateForecastList(response,chatId);
 
         StringBuilder result = new StringBuilder();
-
-        for (org.example.model.WeatherObjects.WeatherDTO dto : dtoList) {
+        for (WeatherDTO dto : dtoList) {
             WeatherUI weather = new WeatherUI(dto);
             result.append(weather).append("\n\n");
         }
-        return result.toString();
+
+        String cityName = dtoList.isEmpty() ? city : dtoList.get(0).city();
+        String label = LanguageManager.getText(chatId, "chart.temp.label");
+        String title = MessageFormat.format(LanguageManager.getText(chatId, "chart.forecast.title"), dtoList.size(), cityName);
+        String chartUrl = ChartService.buildForecastChartUrl(dtoList, label, title);
+
+        return "CHART|" + chartUrl + "|" + result.toString().trim();
     }
 }
