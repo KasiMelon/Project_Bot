@@ -18,7 +18,7 @@ public class WeatherService {
 
     private static final Logger logger = LoggerFactory.getLogger(WeatherService.class);
 
-    public static WeatherDTO CreateDTO(HttpResponse<String> response,Long chatId) {
+    public static WeatherDTO CreateDTO(HttpResponse<String> response, Long chatId) {
         if (response == null) {
             logger.error("Ошибка связи с сервером");
             throw new RuntimeException(ConsoleCommandUI.ErrorNetwork(chatId));
@@ -33,14 +33,7 @@ public class WeatherService {
             JSONArray forecastday = forecast.getJSONArray("forecastday");
 
             JSONObject targetDay = forecastday.getJSONObject(0);
-            String date = targetDay.getString("date");
-            JSONObject day = targetDay.getJSONObject("day");
-            double avgTemp = day.getDouble("avgtemp_c");
-            double humidity = day.getInt("avghumidity");
-            JSONObject condition = day.getJSONObject("condition");
-            String conditionText = condition.getString("text");
-
-            return new WeatherDTO(city, avgTemp, humidity, conditionText, date);
+            return parseDayToDTO(city, targetDay);
 
         } else if (response.statusCode() == 400 || response.statusCode() == 404) {
             logger.error("Введено неверное название города");
@@ -51,7 +44,7 @@ public class WeatherService {
         }
     }
 
-    public static List<WeatherDTO> CreateForecastList(HttpResponse<String> response,Long chatId) {
+    public static List<WeatherDTO> CreateForecastList(HttpResponse<String> response, Long chatId) {
         if (response == null) {
             logger.error("Ошибка связи с сервером");
             throw new RuntimeException(ConsoleCommandUI.ErrorNetwork(chatId));
@@ -70,14 +63,7 @@ public class WeatherService {
             for (int i = 0; i < forecastday.length(); i++) {
 
                 JSONObject targetDay = forecastday.getJSONObject(i);
-                String date = targetDay.getString("date");
-                JSONObject day = targetDay.getJSONObject("day");
-                double avgTemp = day.getDouble("avgtemp_c");
-                double humidity = day.getInt("avghumidity");
-                JSONObject condition = day.getJSONObject("condition");
-                String conditionText = condition.getString("text");
-
-                daysList.add(new WeatherDTO(city, avgTemp, humidity, conditionText, date));
+                daysList.add(parseDayToDTO(city, targetDay));
 
             }
             return daysList;
@@ -89,5 +75,30 @@ public class WeatherService {
             logger.error("Возникла неполадка {}", response.statusCode());
             throw new RuntimeException(ConsoleCommandUI.ErrorServer(chatId) + response.statusCode() + ").");
         }
+    }
+
+    private static WeatherDTO parseDayToDTO(String city, JSONObject targetDay) {
+        String date = targetDay.getString("date");
+        JSONObject day = targetDay.getJSONObject("day");
+        double avgTemp = day.getDouble("avgtemp_c");
+        double humidity = day.getInt("avghumidity");
+        JSONObject condition = day.getJSONObject("condition");
+        String conditionText = condition.getString("text");
+
+        List<String> timeLabels = new ArrayList<>();
+        List<Double> hourlyTemps = new ArrayList<>();
+
+        if (targetDay.has("hour")) {
+            JSONArray hours = targetDay.getJSONArray("hour");
+            for (int h = 0; h < hours.length(); h += 3) {
+                JSONObject hourObj = hours.getJSONObject(h);
+                String timePart = hourObj.getString("time").split(" ")[1];
+                double tempC = hourObj.getDouble("temp_c");
+
+                timeLabels.add(timePart);
+                hourlyTemps.add(tempC);
+            }
+        }
+        return new WeatherDTO(city, avgTemp, humidity, conditionText, date, timeLabels, hourlyTemps);
     }
 }

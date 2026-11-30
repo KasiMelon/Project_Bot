@@ -1,5 +1,6 @@
 package org.example.ui;
 
+import java.text.MessageFormat;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -25,6 +26,5 @@ public class LanguageManager {
         Locale userLocale = userLocales.getOrDefault(chatId, new Locale("ru"));
         return userLocale.getLanguage();
     }
-
 
 }
