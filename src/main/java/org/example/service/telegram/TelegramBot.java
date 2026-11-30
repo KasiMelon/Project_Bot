@@ -1,5 +1,7 @@
 package org.example.service.telegram;
 
+import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
+import org.telegram.telegrambots.meta.api.objects.InputFile;
 import org.example.service.commands.BotController;
 import org.example.ui.TelegramKeyboard;
 import org.telegram.telegrambots.client.okhttp.OkHttpTelegramClient;
@@ -78,6 +80,29 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
             }
 
             if (responseText != null) {
+                if(responseText.startsWith("CHART|")) {
+                    String[] parts = responseText.split("\\|",3);
+                    String chartUrl = parts[1];
+                    String captionText = parts[2];
+
+                    if(captionText.length() > 1024) {
+                        captionText = captionText.substring(0,1020) + "...";
+                    }
+
+                    SendPhoto sendPhoto = SendPhoto.builder()
+                            .chatId(chatId)
+                            .photo(new InputFile(chartUrl))
+                            .caption(captionText)
+                            .replyMarkup(TelegramKeyboard.getMainMenu(chatId))
+                            .build();
+
+                    try {
+                        telegramClient.execute(sendPhoto);
+                    } catch (TelegramApiException e) {
+                        logger.error("Ошибка отправки графика погоды", e);
+                    }
+                    return;
+                }
 
                 SendMessage.SendMessageBuilder messageBuilder = SendMessage.builder()
                         .chatId(chatId)
