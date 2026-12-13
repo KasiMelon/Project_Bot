@@ -14,6 +14,7 @@ public class Main {
     public static void main(String[] args) {
         EnvConfig config = EnvConfig.getInstance();
         EnvConnect db = new EnvConnect();
+        logger.info("Старт программы");
         db.connect();
         String apiBot = EnvConfig.getInstance().getApiTelegram();
         try (TelegramBotsLongPollingApplication botsApplication = new TelegramBotsLongPollingApplication()) {

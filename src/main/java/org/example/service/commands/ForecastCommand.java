@@ -24,7 +24,7 @@ public class ForecastCommand implements CommandExecute {
     }
 
     @Override
-    public String execute(String arguments) {
+    public String execute(String arguments, long chatId) {
         if (arguments.isEmpty()) {
             return ConsoleCommandUI.InputCityAndDays();
         }
@@ -39,7 +39,7 @@ public class ForecastCommand implements CommandExecute {
             try {
                 days = Integer.parseInt(dayStr);
                 if (days < 1 || days > 3) {
-                    return ConsoleCommandUI.IncorrectDay(chatId);
+                    return ConsoleCommandUI.IncorrectDay();
                 }
             } catch (NumberFormatException e) {
                 city = arguments;

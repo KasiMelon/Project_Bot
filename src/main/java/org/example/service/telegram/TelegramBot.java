@@ -66,7 +66,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
                     tempForecastDays.remove(chatId);
                 }
 
-                responseText = botController.handleUserChoice(messageText);
+                responseText = botController.handleUserChoice(messageText, chatId);
 
             } else if (update.getMessage().hasLocation()) {
 
@@ -76,7 +76,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
 
                 String coordinates = lat + "," + lon;
                 logger.info("получены координаты");
-                responseText = botController.handleUserChoice("/stats " + coordinates);
+                responseText = botController.handleUserChoice("/stats " + coordinates, chatId);
             }
 
             if (responseText != null) {
@@ -93,7 +93,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
                             .chatId(chatId)
                             .photo(new InputFile(chartUrl))
                             .caption(captionText)
-                            .replyMarkup(TelegramKeyboard.getMainMenu(chatId))
+                            .replyMarkup(TelegramKeyboard.getMainMenu())
                             .build();
 
                     try {
