@@ -14,7 +14,7 @@ public class StartCommand implements CommandExecute {
     }
 
     @Override
-    public String execute(String arguments) {
+    public String execute(String arguments, long chatId) {
         logger.info("Бот начал работу");
         return ConsoleCommandUI.WelcomeInfo();
     }
