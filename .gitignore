@@ -27,3 +27,4 @@ target/
 .vscode/
 # Windows shortcuts
 *.lnk
+/dependency-reduced-pom.xml
