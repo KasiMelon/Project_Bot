@@ -100,7 +100,7 @@ public class NotificationSchedulerService {
 
     private String fetchFormattedWeather(long chatId, String city) {
         String encodedCity = URLEncoder.encode(city, StandardCharsets.UTF_8).replace("%2C", ",");
-        var response = GetWeatherWithApi.GetWeatherInfo(encodedCity, 1);
+        var response = GetWeatherWithApi.GetWeatherInfo(encodedCity, 1, chatId);
         WeatherDTO dto = WeatherService.CreateDTO(response, chatId);
         return new WeatherUI(dto).toString();
     }
