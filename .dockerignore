@@ -1,0 +1,6 @@
+cat << 'EOF' > .dockerignore
+.git
+target
+build
+.env
+EOF
