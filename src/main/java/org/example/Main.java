@@ -14,17 +14,22 @@ public class Main {
     public static void main(String[] args) {
         EnvConfig config = EnvConfig.getInstance();
         EnvConnect db = new EnvConnect();
-        logger.info("Старт программы");
         db.connect();
         String apiBot = EnvConfig.getInstance().getApiTelegram();
+
+        TelegramBot bot = new TelegramBot(apiBot);
+        Runtime.getRuntime().addShutdownHook(new Thread(bot::shutdown));
+
         try (TelegramBotsLongPollingApplication botsApplication = new TelegramBotsLongPollingApplication()) {
 
-            botsApplication.registerBot(apiBot, new TelegramBot(apiBot));
+            botsApplication.registerBot(apiBot, bot);
             logger.info("Бот успешно заработал!");
 
             Thread.currentThread().join();
         } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            bot.shutdown();
         }
     }
 
