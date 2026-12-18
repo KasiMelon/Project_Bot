@@ -44,7 +44,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
         this.botController = new BotController();
         this.notificationSchedulerService = new NotificationSchedulerService(
                 this::sendNotificationMessage,
-                ZoneId.of("Europe/Moscow")
+                ZoneId.of("Asia/Ekaterinburg")
         );
     }
 
@@ -221,7 +221,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
             return;
         }
 
-        ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Europe/Moscow"));
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Ekaterinburg"));
 
         if (data.equals("notify:test")) {
             String time = notificationSchedulerService.scheduleOnce(chatId, city, now.plusSeconds(15));
