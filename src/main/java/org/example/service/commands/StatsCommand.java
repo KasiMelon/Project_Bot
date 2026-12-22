@@ -19,16 +19,16 @@ public class StatsCommand implements CommandExecute {
     }
 
     @Override
-    public String execute(String arguments, long chatId) {
+    public String execute(String arguments,Long chatId) {
         if (arguments.isEmpty()) {
-            return ConsoleCommandUI.InputCity();
+            return ConsoleCommandUI.InputCity(chatId);
         }
 
         String encodedQuery = URLEncoder.encode(arguments, StandardCharsets.UTF_8).replace("%2C", ",");
-        WeatherDTO dto = WeatherService.CreateDTO(GetWeatherWithApi.GetWeatherInfo(encodedQuery, 1), chatId);
+        WeatherDTO dto = WeatherService.CreateDTO(GetWeatherWithApi.GetWeatherInfo(encodedQuery, 1, chatId), chatId);
 
         WeatherUI weather = new WeatherUI(dto);
-        String textResult = weather.toString();
+        String textResult = weather.toLocalzedString(chatId);
 
         String label = LanguageManager.getText(chatId, "chart.temp.label");
         String title = MessageFormat.format(LanguageManager.getText(chatId, "chart.stats.title"), dto.city());
